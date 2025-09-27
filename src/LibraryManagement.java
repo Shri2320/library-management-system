@@ -1,14 +1,29 @@
-import java.lang.invoke.StringConcatFactory;
+import Entities.Book;
+import Entities.User;
+import Services.LibraryServices;
+import Services.UserService;
+
+import java.sql.SQLException;
+import java.util.List;
 import java.util.Scanner;
 
 public class LibraryManagement {
     private Scanner sc  = new Scanner(System.in);
-    private LibraryServices  libraryServices = new LibraryServices();
+    private LibraryServices libraryServices = new LibraryServices();
+//    private LibraryServices libraryServices;
+//    {
+//        try{
+//            libraryServices = new LibraryServices();
+//        }catch (SQLException e){
+//            System.out.println(e.getMessage());
+//        }
+//    }
     private UserService userService = new UserService();
-    public static void main(String[] args) {
+
+    public static void main(String[] args) throws SQLException {
         new LibraryManagement().start();
     }
-    public void start(){
+    public void start() throws SQLException {
         System.out.println("Welcome to Shri's Library");
         while(true){
             if(!userService.isLoggedIn()){
@@ -29,10 +44,8 @@ public class LibraryManagement {
         }
     }
 
-
-
-    public void register(){
-        System.out.println("enter the id taht you want to keep");
+    public void register() throws SQLException {
+        System.out.println("enter the id that you want to keep");
         int id  = sc.nextInt();
         sc.nextLine();
         System.out.println("Enter your fullname");
@@ -46,7 +59,7 @@ public class LibraryManagement {
         userService.register(id,name,branch,contact,email);
     }
 
-    public void login(){
+    public void login() throws SQLException{
         System.out.println("enter your user Id");
         int id = sc.nextInt();
 
@@ -56,8 +69,8 @@ public class LibraryManagement {
 
 
 
-    public void seeAllBooks(){
-        for(Book book : libraryServices.books.values()){
+    public void seeAllBooks() throws SQLException{
+        for(Book book : libraryServices.getBooks()){
             System.out.println(book);
         }
         System.out.println("want to borrow a book?(yes/no)");
@@ -65,41 +78,42 @@ public class LibraryManagement {
         if(choice.equalsIgnoreCase("yes")){
             System.out.println("enter the book Id");
             int id = sc.nextInt();
-            libraryServices.borrowBook(id,userService.currUser);
+            libraryServices.borrowBook(id,userService.getCurrUser());
         }else{
-            System.out.println("Foing back to main menu");
+            System.out.println("Going back to main menu");
         }
     }
 
-    public void borrowBookk(){
-        for(Book book : libraryServices.books.values()){
+    public void borrowBookk() throws SQLException {
+        for(Book book : libraryServices.getBooks()){
             System.out.println(book);
         }
         System.out.println("enter the book Id");
         int id = sc.nextInt();
-        libraryServices.borrowBook(id,userService.currUser);
+        libraryServices.borrowBook(id,userService.getCurrUser());
     }
 
-    public void returnBookk(){
+    public void returnBookk() throws SQLException {
         System.out.println("enter the id of the book that you wnat to return");
         int id = sc.nextInt();
-        libraryServices.returnBook(id,userService.currUser);
+        libraryServices.returnBook(id,userService.getCurrUser());
     }
     public void logout(){
         System.out.println("Thank you for visiting Shri's Library");
         userService.logout();
     }
 
-    public void seeAllMyBooks(){
-        for(Integer id : userService.currUser.l){
-            System.out.println(libraryServices.books.get(id));
+    public void seeAllMyBooks() throws SQLException {
+        List<Book> list = userService.getAllBooks(userService.getCurrUser());
+        for(Book b:list){
+            System.out.println(b);
         }
     }
     public void exit(){
         System.exit(0);
     }
 
-public void showuserMenu(){
+public void showuserMenu() throws SQLException {
     while(true){
         if(userService.isLoggedIn()){
             System.out.println("1.to See all books");
